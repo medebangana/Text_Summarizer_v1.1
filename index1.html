@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Summarizer using T5</title>
+  <style>
+    body{
+      background-color: #202A44;
+      font-family: Arial, sans-serif;
+      margin: 1px;
+      padding: 1px;
+      color: white;
+      text-align: center;
+    }
+    .container{
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 5px;
+    }
+    h1{
+      color: white;
+    }
+    
+    form{
+      margin-top: 20px;
+      width: 100%;
+      padding: 2px;
+    }
+    textarea{
+      display: block;
+      margin:10px auto;
+      height: 100px;
+      padding: 3px;
+      border-radius: 5px;
+      max-width: 600px; 
+      width: 90%;
+      box-sizing: border-box;
+    }
+    button{
+      display: block;
+      margin: 10px auto;
+      background-color: white;
+      color: #202A44;
+      padding: 10px 10px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    button:hover{
+      background-color: #555;
+    }
+    #summarizer_summary{
+      text-align: center;
+      width: auto;
+      padding: 2px;
+      border-radius: 5px;
+    }
+    #summarizer_output{
+      color: white;
+      padding: 5px;
+      text-align: center;
+    }
+    #summarizer_text{
+      padding: 5px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 id="summarizer_heading">Text Summarizer v1.1</h1>
+    <p id="summarizer_content">write or paste your content here</p>
+    <form id="summarization_form">
+      <textarea id="dialogue_input" placeholder="Enter your text here..." required></textarea>
+      <button type="submit">Summarize</button>
+    </form>
+    <div id="summarizer_summary">
+      <h3 id="summarizer_output">Content Summary</h3>
+      <p id="summarizer_text"></p>
+    </div>
+  </div>
+  <script>
+    document.getElementById("summarization_form").addEventListener("submit", async (event) => {
+      event.preventDefault()
+
+      const dialogue_input = document.getElementById("dialogue_input");
+      const summary_text = document.getElementById("summarizer_text");
+      const submit_button = document.querySelector("#summarization_form button");
+
+      const dialogue = dialogue_input.value.trim();
+
+      if(!dialogue){
+        summary_text.textContent = "Please enter some text.";
+        return;
+      }
+      summary_text.textContent = "Processing...";
+      submit_button.disabled = true;
+
+      try{
+        const response = await fetch("/summarize/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ dialogue: dialogue })
+        });
+        if (!response.ok){
+          throw new Error(`server error: ${response.status}`);
+        }
+        const data = await response.json();
+        summary_text.textContent = data.summary || "No summary returned.";
+
+      }catch(error){
+        console.error("Summarization Error", error);
+        summary_text.textContent = `Error: ${error.message}`;
+      }
+      finally{
+        submit_button.disabled = false;
+      }
+    })
+  </script>
+</body>
+</html>
